@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受講ガイドクイズ - 阪神昆陽高等学校</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary-color: #64748b;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --correct-color: #10b981;
+            --wrong-color: #ef4444;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        .glass-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: var(--shadow);
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen { display: none; flex-direction: column; height: 100%; }
+        .screen.active { display: flex; animation: slideIn 0.4s ease-out; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .title { font-size: 2.2rem; font-weight: 700; text-align: center; margin-bottom: 1rem; line-height: 1.2; }
+        .highlight {
+            color: var(--primary-color);
+            background: linear-gradient(to right, #2563eb, #7c3aed);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 3rem; }
+
+        .header { margin-bottom: 2rem; }
+        #progress-text { display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--primary-color); }
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary-color); width: 0%; transition: width 0.3s ease; }
+
+        .question-text { font-size: 1.25rem; font-weight: 700; line-height: 1.5; margin-bottom: 2.5rem; }
+        .choices-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+        .choice-btn {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .choice-btn:hover:not(:disabled) { border-color: var(--primary-color); background: #eff6ff; transform: translateY(-2px); }
+        .choice-btn.correct { background: var(--correct-color); border-color: var(--correct-color); color: white; }
+        .choice-btn.wrong { background: var(--wrong-color); border-color: var(--wrong-color); color: white; }
+
+        .score-circle {
+            width: 150px; height: 150px; border: 8px solid var(--primary-color); border-radius: 50%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 2rem auto;
+        }
+        .final-score { font-size: 3rem; font-weight: 700; color: var(--primary-color); }
+        .score-label { font-size: 0.875rem; color: var(--text-muted); }
+        .result-message { text-align: center; font-size: 1.1rem; margin-bottom: 2.5rem; }
+
+        .primary-btn, .secondary-btn { padding: 16px 32px; border-radius: 12px; border: none; font-size: 1.125rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; }
+        .primary-btn { background: var(--primary-color); color: white; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+        .primary-btn:hover { background: var(--primary-hover); transform: scale(1.02); }
+        .secondary-btn { background: #f1f5f9; color: var(--text-main); }
+        .secondary-btn:hover { background: #e2e8f0; }
+
+        .feedback { text-align: center; height: 1.5rem; margin-top: 1rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div class="glass-container">
+        <div id="start-screen" class="screen active">
+            <h1 class="title">令和8年度<br><span class="highlight">受講ガイドクイズ</span></h1>
+            <p class="subtitle">阪神昆陽高等学校での学びをマスターしよう！</p>
+            <button id="start-btn" class="primary-btn">スタート</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="header">
+                <span id="progress-text">問題 1 / 25</span>
+                <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+            </div>
+            <div class="question-container"><p id="question-text" class="question-text"></p></div>
+            <div id="choices-container" class="choices-grid"></div>
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h2 class="result-title">結果発表</h2>
+            <div class="score-circle">
+                <span id="final-score" class="final-score">0</span>
+                <span class="score-label">/ 25 正解</span>
+            </div>
+            <p id="result-message" class="result-message"></p>
+            <button id="restart-btn" class="secondary-btn">もう一度プレイ</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+          { question: "卒業認定に必要な総修得単位数は何単位以上ですか？", choices: ["54単位", "74単位", "80単位", "90単位"], answer: 1 },
+          { question: "本校に在籍できる最長期間は何年ですか？", choices: ["3年", "4年", "6年", "8年"], answer: 2 },
+          { question: "何年間（何期）続けて修得単位数が0単位だと、退学勧告の対象となりますか？", choices: ["1年間（2半期）", "2年間（4半期）", "3年間（6半期）", "半年間（1半期）"], answer: 1 },
+          { question: "「1単位」とは、週あたり何時間の授業を1年間学んだ量のことですか？", choices: ["1時間", "2時間", "4時間", "10時間"], answer: 0 },
+          { question: "「履修」が認定されるために必要な欠課時数は、1単位につき何時間以内ですか？", choices: ["4時間以内", "8時間以内", "12時間以内", "15時間以内"], answer: 1 },
+          { question: "単位修得が認定されるための5段階評定は、いくつ以上必要ですか？", choices: ["1以上", "2以上", "3以上", "4以上"], answer: 1 },
+          { question: "必履修科目の「国語」に含まれる、1年次で履修すべき2科目は何ですか？", choices: ["文学国語・古典探究", "現代の国語・言語文化", "国語入門1・国語入門2", "論理国語・文学国語"], answer: 1 },
+          { question: "卒業までに「総合的な探究の時間」は何単位以上修得する必要がありますか？", choices: ["1単位以上", "2単位以上", "3単位以上", "6単位以上"], answer: 2 },
+          { question: "「特別活動」の成果は、卒業年度を含めて何年以上認定される必要がありますか？", choices: ["1年以上", "2年以上", "3年以上", "4年以上"], answer: 2 },
+          { question: "3年で卒業を希望する場合、在籍部以外の時間帯で登録できる単位数は原則として何単位以内ですか？", choices: ["5単位以内", "10単位以内", "15単位以内", "20単位以内"], answer: 1 },
+          { question: "1年次前期に1科目でも未修得（または未履修）の場合、後期の他部受講登録はどうなりますか？", choices: ["そのまま継続される", "半分の単位になる", "登録が抹消される", "再抽選になる"], answer: 2 },
+          { question: "「1部」の基礎時間帯は何校時から何校時までですか？", choices: ["1〜4校時", "3〜6校時", "9〜12校時", "13〜16校時"], answer: 0 },
+          { question: "「2部」の基礎時間帯は何校時から何校時までですか？", choices: ["1〜4校時", "3〜6校時", "9〜12校時", "13〜16校時"], answer: 1 },
+          { question: "「3部」の基礎時間帯は何校時から何校時までですか？", choices: ["1〜4校時", "3〜6校時", "5〜8校時", "9〜12校時"], answer: 3 },
+          { question: "数学の必履修科目は何ですか？", choices: ["数学A", "数学Ⅱ", "数学Ⅰ", "実用数学"], answer: 2 },
+          { question: "「数学Ⅰa」と「数学Ⅰb」のように記号がついている科目の受講順序はどうすべきですか？", choices: ["aとbを同時に受講する", "aを先に受講し、その後にbを受講する", "どちらを先に受講しても良い", "bを先に受講する"], answer: 1 },
+          { question: "芸術科目（音楽・美術・書道）は一度に何科目まで受講できますか？", choices: ["1科目のみ", "2科目まで", "3科目すべて", "制限はない"], answer: 0 },
+          { question: "「体育」の授業は、自分の所属部以外の時間帯で受講できますか？", choices: ["できる", "できない（所属部のみ）", "特別な理由があればできる", "自由に入れ替えて良い"], answer: 1 },
+          { question: "木曜の5、6限は原則として2部の生徒のみですが、どの部の生徒も受講可能な科目はどれですか？", choices: ["現代の国語", "世界史探究", "保育基礎", "英語コミュニケーションⅡ"], answer: 2 },
+          { question: "通信制課程との「定通併修」の対象となるのは何年次以上の生徒ですか？", choices: ["1年次以上", "新2年次以上", "3年次以上", "卒業予定生のみ"], answer: 1 },
+          { question: "定通併修や技能審査などで認定できる合計単位数の上限は何単位ですか？", choices: ["12単位", "24単位", "30単位", "36単位"], answer: 3 },
+          { question: "英検などの外部検定で増加単位を認められたい場合の相談窓口はどこですか？", choices: ["事務室", "担任の先生", "校長室", "図書室"], answer: 1 },
+          { question: "卒業条件を満たした場合の、卒業時期として正しい組み合わせはどれですか？", choices: ["3月または9月", "3月のみ", "いつでも卒業できる", "4月または10月"], answer: 0 },
+          { question: "歴史の必履修科目は何ですか？", choices: ["日本史探究", "世界史探究", "歴史総合", "地理総合"], answer: 2 },
+          { question: "「公共」は何年次までに履修することが原則とされていますか？", choices: ["1年次まで", "2年次まで", "3年次まで", "卒業年次まで"], answer: 1 }
+        ];
+
+        let currentQuiz = [];
+        let questionIndex = 0;
+        let score = 0;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const startBtn = document.getElementById('start-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionText = document.getElementById('question-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const feedback = document.getElementById('feedback');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', startQuiz);
+
+        function startQuiz() {
+            currentQuiz = shuffle([...quizData]);
+            questionIndex = 0; score = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = currentQuiz[questionIndex];
+            feedback.textContent = '';
+            questionText.textContent = data.question;
+            progressText.textContent = `問題 ${questionIndex + 1} / ${currentQuiz.length}`;
+            progressFill.style.width = `${((questionIndex + 1) / currentQuiz.length) * 100}%`;
+            choicesContainer.innerHTML = '';
+            data.choices.forEach((choice, index) => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn'; button.textContent = choice;
+                button.addEventListener('click', () => selectChoice(index));
+                choicesContainer.appendChild(button);
+            });
+        }
+
+        function selectChoice(selectedIndex) {
+            const data = currentQuiz[questionIndex];
+            const buttons = choicesContainer.querySelectorAll('.choice-btn');
+            buttons.forEach(btn => btn.disabled = true);
+            if (selectedIndex === data.answer) {
+                score++; buttons[selectedIndex].classList.add('correct');
+                feedback.textContent = '正解！ ✨'; feedback.style.color = '#10b981';
+            } else {
+                buttons[selectedIndex].classList.add('wrong');
+                buttons[data.answer].classList.add('correct');
+                feedback.textContent = '残念... 不正解'; feedback.style.color = '#ef4444';
+            }
+            setTimeout(() => {
+                questionIndex++;
+                if (questionIndex < currentQuiz.length) { loadQuestion(); } else { showResult(); }
+            }, 1500);
+        }
+
+        function showResult() {
+            showScreen('result-screen'); finalScore.textContent = score;
+            let message = ''; const percentage = (score / currentQuiz.length) * 100;
+            if (percentage === 100) message = '完璧です！マスター！💮';
+            else if (percentage >= 80) message = 'すごい！理解していますね！👏';
+            else if (percentage >= 60) message = '合格ラインです！👍';
+            else message = 'もう一度確認してみましょう！📖';
+            resultMessage.textContent = message;
+        }
+
+        function showScreen(screenId) {
+            [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>
